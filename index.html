@@ -38,15 +38,15 @@
         <!-- Hero Section -->
         <section class="hero" id="about">
             <div class="hero-content">
-                <p class="hero-tag">ARCHITECTURAL DESIGNER & RESEARCHER</p>
+                <p class="hero-tag">ARCHITECTURE STUDENT · B.Arch Candidate</p>
                 <h1 class="hero-title">
                     <span style="display: block; font-size: 0.9em; color: var(--accent); margin-bottom: 0.4rem; letter-spacing: -0.5px;">건축학과 김기현</span>
-                    Boundaries of Light,<br>
-                    <span>Void & Continuity.</span>
+                    RE:LIFE<br>
+                    <span style="font-size: 0.56em; font-weight: 600;">지나치던 거리에서, 함께 머무는 쉼터로</span>
                 </h1>
                 <p class="hero-desc">
-                    빛과 공허(Void), 그리고 도시의 물리적 연속성을 탐구하는 <strong>건축학과 김기현</strong>의 포트폴리오입니다.
-                    단순한 형태적 미학을 넘어 사람과 커뮤니티가 호흡하는 장소성을 설계합니다.
+                    분당 정자동의 거리는 높은 건물들 사이에서 활기를 잃고 사람들은 지나쳐 갑니다.
+                    <strong>RE:LIFE</strong>는 지그재그 보이드로 거리의 흐름을 건물 안으로 끌어들여, 세대가 마주치고 머무는 교류의 거점을 제안합니다.
                 </p>
                 <div class="hero-actions">
                     <a href="#projects" class="btn-primary">작품 둘러보기</a>
@@ -55,18 +55,21 @@
                     </a>
                 </div>
             </div>
+            <!-- TODO: 아래 통계 수치는 실제 작품 수 및 수상/스펙 이력에 맞게 확인 후 수정하세요 -->
             <div class="hero-stats">
                 <div class="stat-card">
-                    <span class="stat-num">06</span>
+                    <!-- TODO: 실제 설계 스튜디오 작품 수 확인 필요 -->
+                    <span class="stat-num">01</span>
                     <span class="stat-label">Studio Projects</span>
                 </div>
                 <div class="stat-card">
-                    <span class="stat-num">02</span>
-                    <span class="stat-label">Competition Awards</span>
+                    <!-- TODO: 수상 이력이 추가되면 수상 횟수로 변경 가능 -->
+                    <span class="stat-num">BIM</span>
+                    <span class="stat-label">Revit / Twinmotion</span>
                 </div>
                 <div class="stat-card">
                     <span class="stat-num">3D</span>
-                    <span class="stat-label">Parametric & BIM</span>
+                    <span class="stat-label">Interactive Massing</span>
                 </div>
             </div>
         </section>
@@ -88,57 +91,21 @@
 
             <!-- Project Cards Grid -->
             <div class="projects-grid">
-                <!-- Project 1 -->
-                <article class="project-card" data-category="cultural" onclick="openProjectModal(1)">
+                <!-- Project 1: RE:LIFE -->
+                <article class="project-card" data-category="cultural" onclick="location.href='projects/relife.html'">
                     <div class="project-thumb">
-                        <img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1000&q=80" alt="Void Museum" loading="lazy">
+                        <img src="assets/relife/hero_thumb.webp" alt="RE:LIFE - 지나치던 거리에서, 함께 머무는 쉼터로" loading="lazy">
                         <div class="project-overlay">
-                            <span>상세 다이어그램 & 해설 보기 ↗</span>
+                            <span>상세 프로젝트 & 패널 보기 ↗</span>
                         </div>
                     </div>
                     <div class="project-info">
                         <div class="project-meta">
-                            <span class="project-cat">복합문화시설</span>
-                            <span class="project-year">2026.Fall / 2학년 2학기</span>
+                            <span class="project-cat">Cultural</span>
+                            <span class="project-year">2026 Fall</span>
                         </div>
-                        <h3 class="project-name">RE:LIFE : 세대가 머무는 거리</h3>
-                        <p class="project-summary">분당 정자동의 닫힌 거리를 지그재그 보이드로 열어, 세대가 마주치고 머무는 복합문화시설</p>
-                    </div>
-                </article>
-
-                <!-- Project 2 -->
-                <article class="project-card" data-category="urban" onclick="openProjectModal(2)">
-                    <div class="project-thumb">
-                        <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80" alt="Urban Bridge Hub" loading="lazy">
-                        <div class="project-overlay">
-                            <span>상세 다이어그램 & 해설 보기 ↗</span>
-                        </div>
-                    </div>
-                    <div class="project-info">
-                        <div class="project-meta">
-                            <span class="project-cat">Urban & Public</span>
-                            <span class="project-year">2025.Spring / 4학년 1학기</span>
-                        </div>
-                        <h3 class="project-name">Vertical Nexus : 수직 입체 보행로</h3>
-                        <p class="project-summary">단절된 철도 부지 상부를 입체 보행 데크와 복합 도서관으로 엮은 도시재생 마스터플랜</p>
-                    </div>
-                </article>
-
-                <!-- Project 3 -->
-                <article class="project-card" data-category="residential" onclick="openProjectModal(3)">
-                    <div class="project-thumb">
-                        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80" alt="Courtyard House" loading="lazy">
-                        <div class="project-overlay">
-                            <span>상세 다이어그램 & 해설 보기 ↗</span>
-                        </div>
-                    </div>
-                    <div class="project-info">
-                        <div class="project-meta">
-                            <span class="project-cat">Residential</span>
-                            <span class="project-year">2024.Fall / 3학년 2학기</span>
-                        </div>
-                        <h3 class="project-name">Courtyard In-between : 사유의 중정 주택</h3>
-                        <p class="project-summary">전통 한옥의 마당 개념을 현대적 매스 분절과 스킵플로어로 재해석한 3세대 공유 주택</p>
+                        <h3 class="project-name">RE:LIFE : 지나치던 거리에서, 함께 머무는 쉼터로</h3>
+                        <p class="project-summary">분당 정자동의 닫힌 거리를 지그재그 보이드로 열어 세대가 마주치고 머무는 복합문화시설 (지하 1층 · 지상 6층)</p>
                     </div>
                 </article>
             </div>
@@ -166,12 +133,14 @@
                                 <span>📁 내 3D 모델 업로드 (.glb/.gltf)</span>
                                 <input type="file" id="gltf-file-input" accept=".glb,.gltf" style="display: none;" onchange="handleModelUpload(event)">
                             </label>
+                            <!-- 개발 메모: 3D 모델 최적화 권장사항
                             <div class="model-guide-notice">
                                 <span class="guide-badge">💡 3D 모델 최적화 권장사항</span>
                                 <p>• <strong>권장 용량:</strong> 빠른 웹 로딩을 위해 <strong>개당 5MB ~ 25MB 이하</strong> 권장</p>
                                 <p>• <strong>배포 경로:</strong> <code>models/building.glb</code>에 넣으면 자동 로드</p>
                                 <p>• <strong>지원 포맷:</strong> .glb(단일 바이너리 권장), .gltf</p>
                             </div>
+                            -->
                         </div>
 
                         <p class="control-title" style="margin-top: 1.5rem;">EXPLORE KEY ELEMENTS</p>
@@ -185,22 +154,22 @@
 
                     <div class="mass-annotation-box" id="mass-annotation">
                         <span class="anno-tag">DESIGN ELEMENT</span>
-                        <h4 id="anno-title">전체 매스 (Overall Massing)</h4>
-                        <p id="anno-desc">포디움과 타워, 유리 보이드의 중첩을 통해 도심 공공성과 내부 프로그램의 프라이버시를 동시에 확보한 입체 배치 계획입니다.</p>
+                        <h4 id="anno-title">RE:LIFE — 전체 매스 (Overall Massing)</h4>
+                        <p id="anno-desc">경기도 성남시 분당구 정자동 219-3, 219-4 (근린상업지역) | 지하 1층, 지상 6층 (최고높이 24.3m) | 건폐율 51.5% / 용적률 231.6%</p>
                     </div>
 
                     <div class="viewer-specs">
                         <div class="spec-item">
-                            <span>BUILDING AREA</span>
-                            <strong>약 881 ㎡</strong>
+                            <span>SITE AREA</span>
+                            <strong>1,711.7 ㎡</strong>
                         </div>
                         <div class="spec-item">
                             <span>G.F.A</span>
-                            <strong>약 5,400 ㎡</strong>
+                            <strong>5,400 ㎡</strong>
                         </div>
                         <div class="spec-item">
                             <span>STRUCTURE</span>
-                            <strong>RC (무량판 구조)</strong>
+                            <strong>철근콘크리트 구조</strong>
                         </div>
                     </div>
                 </div>
@@ -217,10 +186,10 @@
                         <p class="rationale-sub">심사위원과 평가자의 관심 영역(조형·동선·구조·도시 맥락)을 선택하여 핵심 설계 전략을 즉시 검토하세요.</p>
                     </div>
                     <div class="rationale-tabs">
-                        <button class="r-tab active" onclick="switchBriefing('concept')">📐 조형 & 공간 개념</button>
-                        <button class="r-tab" onclick="switchBriefing('urban')">🏙️ 도시 & 보행 동선</button>
-                        <button class="r-tab" onclick="switchBriefing('structure')">🏗️ 구조 & 지속가능 재료</button>
-                        <button class="r-tab" onclick="switchBriefing('computational')">⚡ 테크 & 설계 프로세스</button>
+                        <button class="r-tab active" onclick="switchBriefing('concept')">📐 Concept</button>
+                        <button class="r-tab" onclick="switchBriefing('approach')">🏙️ Approach</button>
+                        <button class="r-tab" onclick="switchBriefing('materials')">🏗️ Materials</button>
+                        <button class="r-tab" onclick="switchBriefing('space')">✨ Space Concept</button>
                     </div>
                 </div>
 
@@ -244,7 +213,7 @@
                         </div>
                         <div class="wf-item">
                             <span class="wf-step">03. Panel Design</span>
-                            <strong>Illustrator · Photoshop</strong>
+                            <strong>Illustrator + Photoshop</strong>
                             <p>프로젝트 개념 다이어그램 작성 및 최종 발표 패널 그래픽 디자인</p>
                         </div>
                     </div>
@@ -272,9 +241,10 @@
                 <p class="f-mail">GitHub: <a href="https://github.com/kkh015" style="color: inherit;">github.com/kkh015</a></p>
             </div>
             <div class="f-links">
-                <a href="#">Instagram @arch_jinwoo</a>
-                <a href="#">GitHub Repository</a>
-                <a href="#">LinkedIn</a>
+                <!-- TODO: 실제 SNS/프로필 링크 준비 시 주석 해제 후 href 수정 -->
+                <!-- <a href="#">Instagram</a> -->
+                <a href="https://github.com/kkh015/Arch_portfolio" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+                <!-- <a href="#">LinkedIn</a> -->
             </div>
         </div>
         <div class="f-copy">© 2026 Architectural Portfolio. Built with Vibe Coding (Antigravity IDE).</div>

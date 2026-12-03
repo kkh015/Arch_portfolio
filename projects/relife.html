@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RE:LIFE | 건축학과 김기현 포트폴리오</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;700&family=Space+Grotesk:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* RE:LIFE Detail Page Specific Styles (inheriting main theme tokens) */
+        .detail-main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 5rem 1.5rem;
+        }
+
+        .back-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: opacity 0.2s ease;
+        }
+
+        .back-link:hover {
+            opacity: 0.8;
+        }
+
+        .detail-hero {
+            position: relative;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            margin-bottom: 4rem;
+        }
+
+        .detail-hero-media {
+            position: relative;
+            width: 100%;
+            max-height: 520px;
+            overflow: hidden;
+        }
+
+        .detail-hero-media img {
+            width: 100%;
+            height: 100%;
+            max-height: 520px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .detail-hero-body {
+            padding: 2.5rem;
+        }
+
+        .detail-badge {
+            display: inline-block;
+            font-family: var(--font-heading);
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            color: var(--accent);
+            background: rgba(94, 234, 212, 0.1);
+            border: 1px solid rgba(94, 234, 212, 0.3);
+            padding: 0.35rem 0.85rem;
+            border-radius: 999px;
+            margin-bottom: 1rem;
+        }
+
+        .detail-title {
+            font-family: var(--font-heading);
+            font-size: clamp(2.2rem, 5vw, 3.6rem);
+            font-weight: 700;
+            line-height: 1.15;
+            margin: 0 0 0.5rem 0;
+        }
+
+        .detail-subtitle {
+            font-size: clamp(1.1rem, 2.5vw, 1.45rem);
+            font-weight: 500;
+            color: var(--accent);
+            margin: 0 0 1.5rem 0;
+        }
+
+        .detail-lead {
+            color: var(--text-secondary);
+            line-height: 1.85;
+            font-size: 1.02rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .spec-table-wrap {
+            margin-top: 2rem;
+            overflow-x: auto;
+        }
+
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        .spec-table th,
+        .spec-table td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+        }
+
+        .spec-table th {
+            width: 180px;
+            color: var(--accent);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .spec-table td {
+            color: var(--text-primary);
+        }
+
+        .detail-section {
+            margin-bottom: 4.5rem;
+            scroll-margin-top: 5rem;
+        }
+
+        .sec-num {
+            display: inline-block;
+            font-family: var(--font-heading);
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: var(--accent);
+            margin-bottom: 0.4rem;
+        }
+
+        .sec-heading {
+            font-family: var(--font-heading);
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            margin: 0 0 1rem 0;
+            line-height: 1.3;
+        }
+
+        .sec-desc {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-surface {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+        }
+
+        .split-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .img-frame {
+            background: #0d1117;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+        }
+
+        .img-frame img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .img-frame.zoomable {
+            cursor: zoom-in;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .img-frame.zoomable:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+        }
+
+        .img-caption {
+            padding: 0.75rem 1rem;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border);
+        }
+
+        .pill-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-top: 1rem;
+        }
+
+        .pill-item {
+            font-size: 0.85rem;
+            padding: 0.4rem 0.9rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .cards-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+        }
+
+        .cards-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.25rem;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 1.4rem;
+        }
+
+        .info-card h4 {
+            margin: 0 0 0.6rem 0;
+            font-size: 1.05rem;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .info-card p {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 0.94rem;
+            line-height: 1.7;
+        }
+
+        .svg-icon {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .svg-diagram-box {
+            background: #ffffff;
+            border-radius: var(--radius-sm);
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .svg-diagram-box img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Floor Plan Tabs */
+        .floor-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .floor-tab-btn {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            padding: 0.6rem 1.2rem;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-heading);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .floor-tab-btn.active,
+        .floor-tab-btn:hover {
+            background: var(--accent);
+            color: #0a0c10;
+            border-color: var(--accent);
+        }
+
+        .floor-panel {
+            display: none;
+        }
+
+        .floor-panel.active {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        /* Bottom TOC */
+        .toc-section {
+            margin-top: 5rem;
+            padding: 2rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+        }
+
+        .toc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            margin-top: 1.2rem;
+        }
+
+        .toc-link {
+            display: block;
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.88rem;
+            transition: all 0.2s ease;
+        }
+
+        .toc-link:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Lightbox Modal */
+        .lightbox-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(6, 8, 12, 0.92);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 1.5rem;
+        }
+
+        .lightbox-backdrop.open {
+            display: flex;
+        }
+
+        .lightbox-inner {
+            position: relative;
+            max-width: 1100px;
+            width: 100%;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .lightbox-inner img {
+            max-width: 100%;
+            max-height: 80vh;
+            object-fit: contain;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: #0d1117;
+        }
+
+        .lightbox-caption {
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: -2.5rem;
+            right: 0;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 2rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        /* Responsive (including 375px mobile) */
+        @media (max-width: 900px) {
+            .split-grid,
+            .floor-panel.active,
+            .cards-grid-3,
+            .cards-grid-2,
+            .toc-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .detail-main {
+                padding: 1.25rem 1rem 3.5rem 1rem;
+            }
+            .detail-hero-body,
+            .card-surface,
+            .toc-section {
+                padding: 1.25rem;
+            }
+            .spec-table th {
+                width: 115px;
+                font-size: 0.85rem;
+                padding: 0.65rem 0.5rem;
+            }
+            .spec-table td {
+                font-size: 0.88rem;
+                padding: 0.65rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="blueprint-grid"></div>
+
+    <header class="header">
+        <div class="logo">
+            <a href="../index.html" style="text-decoration: none; color: inherit;">
+                <span class="logo-bold">건축학과</span><span class="logo-light"> 김기현</span>
+            </a>
+            <span class="badge">ARCHI PORTFOLIO</span>
+        </div>
+        <nav class="nav">
+            <a href="../index.html">← 메인으로</a>
+            <a href="#sec-condition">Condition</a>
+            <a href="#sec-approach">Approach</a>
+            <a href="#sec-drawings">Drawings</a>
+            <a href="#sec-renders">Renders</a>
+        </nav>
+    </header>
+
+    <main class="detail-main">
+        <div class="back-bar">
+            <a href="../index.html" class="back-link">← 메인 포트폴리오로 돌아가기</a>
+            <span style="color: var(--text-secondary); font-size: 0.9rem;">복합문화시설 / 2026년 2학기 설계스튜디오</span>
+        </div>
+
+        <!-- 0. 타이틀 & 개요 -->
+        <section class="detail-hero" id="sec-title">
+            <div class="detail-hero-media">
+                <img src="../assets/relife/hero.webp" alt="RE:LIFE 복합문화시설 대표 투시도" loading="lazy">
+            </div>
+            <div class="detail-hero-body">
+                <span class="detail-badge">00 · PROJECT OVERVIEW</span>
+                <h1 class="detail-title">RE:LIFE</h1>
+                <p class="detail-subtitle">지나치던 거리에서, 함께 머무는 쉼터로</p>
+
+                <p class="detail-lead">
+                    분당 정자동의 거리는 높은 건물들 사이에서 활기를 잃고, 사람들은 머물지 않고 지나쳐 간다. 세대마다 쓰는 공간도 나뉘어져 서로 마주칠 기회가 없다. RE:LIFE는 건축물 가운데를 지그재그로 비워 낸 보이드를 통해 거리의 흐름을 건물 안으로 끌어들인다.
+                </p>
+                <p class="detail-lead">
+                    청소년과 시니어의 공간은 각각 브릿지와 공유공간으로 이어지고, 층마다 이어지는 테라스와 옥상정원은 도심 속 쉼터가 된다. 지나치던 거리가 들어오고, 마주치고, 머무는 곳으로. 이 건물은 정자동의 일상을 다시 살아나게 하는 세대 교류의 거점이 된다.
+                </p>
+
+                <div class="spec-table-wrap">
+                    <table class="spec-table">
+                        <tbody>
+                            <tr><th>대지위치</th><td>경기도 성남시 분당구 정자동 219-3, 219-4</td></tr>
+                            <tr><th>지역지구</th><td>근린상업지역</td></tr>
+                            <tr><th>주용도</th><td>문화 및 집회시설 (복합문화시설)</td></tr>
+                            <tr><th>대지면적</th><td>1,711.7㎡</td></tr>
+                            <tr><th>건축면적 / 건폐율</th><td>881㎡ / 51.5%</td></tr>
+                            <tr><th>연면적 / 용적률</th><td>5,400㎡ / 231.6%</td></tr>
+                            <tr><th>규모</th><td>지하 1층, 지상 6층</td></tr>
+                            <tr><th>구조</th><td>철근콘크리트 구조</td></tr>
+                            <tr><th>최고높이</th><td>24.3m</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1. Condition -->
+        <section class="detail-section" id="sec-condition">
+            <span class="sec-num">01 · CONDITION</span>
+            <h2 class="sec-heading">정자동 문화의 중심이 되는 Site, RE:LIFE</h2>
+            <div class="card-surface split-grid">
+                <div>
+                    <p class="sec-desc">
+                        대지는 분당 정자동 내 주거와 상업, 공공 인프라가 교차하는 지점에 위치하며, 주변의 주요 도시 요소들과 긴밀하게 연결되어 문화적 거점으로 기능할 잠재력을 지니고 있습니다.
+                    </p>
+                    <div class="pill-list">
+                        <span class="pill-item">🚇 지하철</span>
+                        <span class="pill-item">🏙️ 번화가</span>
+                        <span class="pill-item">📚 도서관</span>
+                    </div>
+                </div>
+                <div class="img-frame zoomable" onclick="openLightbox('../assets/relife/diagrams/condition.webp', 'Condition — 정자동 대지 및 주변 환경 분석')">
+                    <img src="../assets/relife/diagrams/condition.webp" alt="정자동 대지 주변 조건 분석 다이어그램" loading="lazy">
+                    <div class="img-caption">클릭하여 크게 보기 · Site Condition</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Problems -->
+        <section class="detail-section" id="sec-problems">
+            <span class="sec-num">02 · PROBLEMS</span>
+            <h2 class="sec-heading">멈춰 버린 정자동의 일상</h2>
+            <div class="card-surface split-grid">
+                <div>
+                    <p class="sec-desc">
+                        정자동 인구는 최근 4년간 약 8,700명(10.7%) 줄었고, 주민의 70% 이상이 30대 이상이다. 아이와 청년이 머물 곳은 부족하고, 세대가 함께 어울릴 문화·상생 공간도 없다. 사람이 모이지 않는 거리는 점점 활력을 잃어 가고 있다.
+                    </p>
+                    <div class="info-card" style="margin-bottom: 1rem;">
+                        <h4>연도별 인구 변화</h4>
+                        <p>2022년 81.4K → 2023년 76.8K → 2024년 75.1K → 2025년 74.5K → 2026년 72.7K</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>문제의 연쇄</h4>
+                        <p>문화·상징적 장소 부재 → 유동·유입 인구 부족 → 인구 고령화, 연령대 양극화 → 지속적 인구 감소 → 도시 활력 저하</p>
+                    </div>
+                </div>
+                <div class="img-frame zoomable" onclick="openLightbox('../assets/relife/diagrams/problems.webp', 'Problems — 정자동 인구 변화 및 도시 문제 분석')">
+                    <img src="../assets/relife/diagrams/problems.webp" alt="정자동 인구 감소 및 도시 활력 저하 분석 다이어그램" loading="lazy">
+                    <div class="img-caption">클릭하여 크게 보기 · Urban Problems</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Approach -->
+        <section class="detail-section" id="sec-approach">
+            <span class="sec-num">03 · APPROACH</span>
+            <h2 class="sec-heading">사라진 활력, 열린 공간으로의 변화</h2>
+            <div class="card-surface">
+                <div class="split-grid" style="margin-bottom: 2rem;">
+                    <div>
+                        <h3 style="margin: 0 0 1rem 0; font-size: 1.15rem;">문제</h3>
+                        <div class="info-card" style="margin-bottom: 0.8rem;">
+                            <h4>닫힌 거리</h4>
+                            <p>건물이 등을 돌리고 있어, 사람들이 지나쳐 간다</p>
+                        </div>
+                        <div class="info-card" style="margin-bottom: 0.8rem;">
+                            <h4>나뉜 세대</h4>
+                            <p>세대마다 쓰는 공간이 나뉘어, 서로 마주칠 기회가 없다</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>휴식공간의 부재</h4>
+                            <p>차도 중심의 거리에는 머물 쉼터와 녹지가 부족하다</p>
+                        </div>
+                    </div>
+                    <div class="img-frame zoomable" onclick="openLightbox('../assets/relife/diagrams/approach.webp', 'Approach — 열린 공간으로의 변화 다이어그램')">
+                        <img src="../assets/relife/diagrams/approach.webp" alt="Approach 열린 공간 변화 다이어그램" loading="lazy">
+                        <div class="img-caption">클릭하여 크게 보기 · Approach Diagram</div>
+                    </div>
+                </div>
+
+                <h3 style="margin: 0 0 1rem 0; font-size: 1.15rem; color: var(--accent);">해결 — 들어오다, 마주치다, 머물다</h3>
+                <div class="cards-grid-3">
+                    <div class="info-card">
+                        <h4>
+                            <img src="../assets/relife/svg/icon_enter.svg" alt="들어오다 아이콘" class="svg-icon" loading="lazy">
+                            형태의 변화 (들어오다)
+                        </h4>
+                        <p>사선 보이드로 지나가던 사람을 자연스럽게 끌어들인다</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>
+                            <img src="../assets/relife/svg/icon_meet.svg" alt="마주치다 아이콘" class="svg-icon" loading="lazy">
+                            스킵 플로어 (마주치다)
+                        </h4>
+                        <p>반 층씩 엇갈린 공간에서 아이, 청년, 노인이 서로 보이고 이어진다</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>
+                            <img src="../assets/relife/svg/icon_stay.svg" alt="머물다 아이콘" class="svg-icon" loading="lazy">
+                            도심 속 녹지 (머물다)
+                        </h4>
+                        <p>층마다 이어지는 테라스와 옥상정원이 도심 속 쉼터가 된다</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Concept -->
+        <section class="detail-section" id="sec-concept">
+            <span class="sec-num">04 · CONCEPT</span>
+            <h2 class="sec-heading">핵심 가치 — 재생 · 재탄생</h2>
+            <div class="card-surface split-grid">
+                <div>
+                    <p class="sec-desc">
+                        앞선 고찰들, 정자동에 발생하고 있는 문제점들과 문제의 발생 원인, 그 해결점을 알아보고, 그에 따른 건축물의 핵심 가치를 도출해 내었다. '재생'과 '재탄생'. 이 두 가치를 기반 삼아 설계를 이어 나간다.
+                    </p>
+                    <div class="info-card" style="margin-bottom: 1rem;">
+                        <h4>의미의 확장 — 회복 · 공존 · 환경</h4>
+                        <p>닫혀 있던 거리에 사람의 흐름과 활력을 되찾는 <strong>회복</strong>, 아이, 학생, 청년, 노인, 남녀 나눌 것 없이 이 한 공간에서 서로를 마주하는 <strong>공존</strong>, 도심 속 녹지가 쉼과 치유의 장소가 되어가는 <strong>환경</strong>.</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>3개의 레이어</h4>
+                        <p>
+                            • <strong>#1 Function Layer</strong> — 자연스러운 유입을 위한 사선 보이드 (초기 형태 → 기초 매스)<br>
+                            • <strong>#2 Spatial Layer</strong> — 층간의 경계를 허무는 스킵 플로어 (통일 층고 → 스킵 플로어)<br>
+                            • <strong>#3 Light-through Layer</strong> — 대지 안과 바깥의 경계를 허무는 유리
+                        </p>
+                    </div>
+                </div>
+                <div class="img-frame zoomable" onclick="openLightbox('../assets/relife/diagrams/concept.webp', 'Concept — 재생과 재탄생, 3개의 레이어')">
+                    <img src="../assets/relife/diagrams/concept.webp" alt="RE:LIFE 핵심 개념 및 3개 레이어 다이어그램" loading="lazy">
+                    <div class="img-caption">클릭하여 크게 보기 · Concept Diagram</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Mass Design -->
+        <section class="detail-section" id="sec-mass">
+            <span class="sec-num">05 · MASS DESIGN</span>
+            <h2 class="sec-heading">매스 프로세스</h2>
+            <div class="card-surface">
+                <div class="img-frame zoomable" style="margin-bottom: 1.5rem;" onclick="openLightbox('../assets/relife/drawings/mass_design.webp', 'Mass Design — 3단계 매스 형성 프로세스')">
+                    <img src="../assets/relife/drawings/mass_design.webp" alt="RE:LIFE 매스 디자인 3단계 다이어그램" loading="lazy">
+                    <div class="img-caption">클릭하여 크게 보기 · Mass Design Process</div>
+                </div>
+                <div class="cards-grid-3">
+                    <div class="info-card">
+                        <h4>1. 120° 매스 배치 및 방향성</h4>
+                        <p>120° 매스 배치로 자연스러운 유입</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>2. 입체적 연결 및 브릿지</h4>
+                        <p>분절된 매스를 연결로 단절 없는 동선 흐름</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>3. 입체적 옥상정원 및 중정</h4>
+                        <p>옥상정원과 중정 배치로 휴식할 수 있는 입체 녹지 쉼터</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Space Concept -->
+        <section class="detail-section" id="sec-space">
+            <span class="sec-num">06 · SPACE CONCEPT</span>
+            <h2 class="sec-heading">6가지 공간 개념</h2>
+            <div class="card-surface">
+                <div class="img-frame zoomable" style="margin-bottom: 1.75rem;" onclick="openLightbox('../assets/relife/diagrams/space_concept.webp', 'Space Concept — 입체 공간 구성 다이어그램')">
+                    <img src="../assets/relife/diagrams/space_concept.webp" alt="RE:LIFE 공간 개념 다이어그램" loading="lazy">
+                    <div class="img-caption">클릭하여 크게 보기 · Space Concept</div>
+                </div>
+                <div class="cards-grid-2">
+                    <div class="info-card">
+                        <h4>투명 파노라마 메인 코어</h4>
+                        <p>누드 엘리베이터와 수직 계단실이 투명한 유리 커튼월로 노출되어, 이동 중에도 중정과 정자공원의 경관을 한눈에 담아낸다.</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>옥상 정원</h4>
+                        <p>층마다 이어지는 테라스와 옥상정원이 건물 전체를 녹지로 연결한다. 도심 속에서 누구나 잠시 머물며 쉬어 갈 수 있는 열린 쉼터가 된다.</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>청소년 창작 큐브</h4>
+                        <p>북카페, 창작스튜디오, 공방, 연구시설로 이루어진 학생과 청년의 공간이다. 자율 학습부터 제작과 연구까지, 배우고 만드는 활동이 한 매스 안에서 이어진다.</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>세대 교류 링커 허브</h4>
+                        <p>왼쪽의 청소년 매스와 오른쪽의 중장년 매스를 수평 브릿지와 중정 보이드로 잇는 공유 공간이다. 공유공간과 전시장에서 세대가 자연스럽게 마주치고 소통한다.</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>시니어 라운지</h4>
+                        <p>시니어 라운지, 공유주방, 세미나실로 구성된 중장년층의 공간이다. 경험과 지식을 나누는 배움의 장이자 다른 세대와 함께하는 활동의 거점이 된다.</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>도시 회복 웰컴 플랫폼</h4>
+                        <p>거리와 바로 맞닿은 1층 카페와 라운지는 누구나 부담 없이 들어올 수 있는 건물의 입구다. 지나가던 사람들을 내부로 끌어들이는 첫 번째 머묾의 공간이 된다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. Program Sequence -->
+        <section class="detail-section" id="sec-program">
+            <span class="sec-num">07 · PROGRAM SEQUENCE</span>
+            <h2 class="sec-heading">프로그램 시퀀스 & 기대 효과</h2>
+            <div class="card-surface">
+                <div class="svg-diagram-box">
+                    <img src="../assets/relife/svg/program_sequence.svg" alt="Program Sequence 벡터 다이어그램" loading="lazy">
+                </div>
+                <div class="info-card" style="margin-bottom: 1.75rem;">
+                    <h4>공간 시퀀스 흐름</h4>
+                    <p>
+                        Visitor → (Enter) → <strong>A. Open</strong> [카페·라운지, 로비·인포, 공연장]<br>
+                        → (Learn) <strong>B. Youth</strong> [북카페, 창작스튜디오·공방, 연구시설]<br>
+                        → (Rest) <strong>C. Senior</strong> [시니어 라운지·도서관, 공유주방, 세미나실]<br>
+                        B ↔ C (Mentoring · 세대 간 배움) → (Meet) <strong>D. Share</strong> [공유공간·브릿지, 전시장, 옥상정원·테라스]<br>
+                        → Stay · Community · Return (머물다 · 다시 찾다)
+                    </p>
+                </div>
+
+                <div class="svg-diagram-box">
+                    <img src="../assets/relife/svg/expected_effects.svg" alt="기대 효과 벡터 다이어그램" loading="lazy">
+                </div>
+                <div class="cards-grid-3">
+                    <div class="info-card">
+                        <h4>Street Layer · 거리 활성화</h4>
+                        <p>유동인구 유입 / 열린 휴식 공간 / 지역 상권 활력</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>Exchange Layer · 세대 교류</h4>
+                        <p>멘토링·공동 활동 / 세대 간 관계 형성 / 공유 공간 활용</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>Growth Layer · 지속 성장</h4>
+                        <p>배움과 창작 / 지역 인재 육성 / 자생적 커뮤니티</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. Drawings -->
+        <section class="detail-section" id="sec-drawings">
+            <span class="sec-num">08 · DRAWINGS</span>
+            <h2 class="sec-heading">배치도 · 단면도 · 평면도 (1F~6F)</h2>
+            <div class="card-surface">
+                <div class="cards-grid-2" style="margin-bottom: 2.5rem;">
+                    <div class="img-frame zoomable" onclick="openLightbox('../assets/relife/drawings/site_plan.webp', '배치도 Site Plan')">
+                        <img src="../assets/relife/drawings/site_plan.webp" alt="RE:LIFE 배치도 Site Plan" loading="lazy">
+                        <div class="img-caption">클릭하여 크게 보기 · 배치도 (Site Plan)</div>
+                    </div>
+                    <div class="img-frame zoomable" onclick="openLightbox('../assets/relife/drawings/section.webp', '단면도 Section (1:200)')">
+                        <img src="../assets/relife/drawings/section.webp" alt="RE:LIFE 단면도 Section 1:200" loading="lazy">
+                        <div class="img-caption">클릭하여 크게 보기 · 단면도 Section (1:200)</div>
+                    </div>
+                </div>
+
+                <h3 style="margin: 0 0 1rem 0; font-size: 1.2rem;">층별 평면도 (1F ~ 6F)</h3>
+                <div class="floor-tabs">
+                    <button class="floor-tab-btn active" onclick="switchFloor('1F', this)">1F</button>
+                    <button class="floor-tab-btn" onclick="switchFloor('2F', this)">2F</button>
+                    <button class="floor-tab-btn" onclick="switchFloor('3F', this)">3F</button>
+                    <button class="floor-tab-btn" onclick="switchFloor('4F', this)">4F</button>
+                    <button class="floor-tab-btn" onclick="switchFloor('5F', this)">5F</button>
+                    <button class="floor-tab-btn" onclick="switchFloor('6F', this)">6F</button>
+                </div>
+
+                <div class="floor-panel active" id="floor-1F">
+                    <div class="img-frame zoomable" onclick="openLightbox('../assets/relife/drawings/plan_1F.webp', '1F 평면도 — Cultural plan / Public space')">
+                        <img src="../assets/relife/drawings/plan_1F.webp" alt="1F 평면도 Cultural plan Public space" loading="lazy">
+                        <div class="img-caption">클릭하여 크게 보기 · 1F Plan</div>
+                    </div>
+                    <div class="info-card">
+                        <h4>1F · Cultural plan / Public space</h4>
+                        <p>Public cafe, Senior lounge, Lobby, Restroom, Stage, Auditorium, Ramp entrance, Landscaping</p>
+                    </div>
+                </div>
+
+                <div class="floor-panel" id="floor-2F">
+                    <div class="img-frame zoomable" onclick="openLightbox('../assets/relife/drawings/plan_2F.webp', '2F 평면도 — Silence plan')">
+                        <img src="../assets/relife/drawings/plan_2F.webp" alt="2F 평면도 Silence plan" loading="lazy">
+                        <div class="img-caption">클릭하여 크게 보기 · 2F Plan</div>
+                    </div>
+                    <div class="info-card">
+                        <h4>2F · Silence plan</h4>
+                        <p>Public cafe, Reading room, Library, Lobby, Reading deck, Study space</p>
+                    </div>
+                </div>
+
+                <div class="floor-panel" id="floor-3F">
+                    <div class="img-frame zoomable" onclick="openLightbox('../assets/relife/drawings/plan_3F.webp', '3F 평면도 — Share workshop / Kitchen')">
+                        <img src="../assets/relife/drawings/plan_3F.webp" alt="3F 평면도 Share workshop Kitchen" loading="lazy">
+                        <div class="img-caption">클릭하여 크게 보기 · 3F Plan</div>
+                    </div>
+                    <div class="info-card">
+                        <h4>3F · Share workshop / Kitchen</h4>
+                        <p>Roof garden, Linker bridge, Hallway, Public kitchen, Linker space, Public workshop</p>
+                    </div>
+                </div>
+
+                <div class="floor-panel" id="floor-4F">
+                    <div class="img-frame zoomable" onclick="openLightbox('../assets/relife/drawings/plan_4F.webp', '4F 평면도 — Work station / Laboratory')">
+                        <img src="../assets/relife/drawings/plan_4F.webp" alt="4F 평면도 Work station Laboratory" loading="lazy">
+                        <div class="img-caption">클릭하여 크게 보기 · 4F Plan</div>
+                    </div>
+                    <div class="info-card">
+                        <h4>4F · Work station / Laboratory</h4>
+                        <p>Seminar room, Terrace, Gallery, Laboratory</p>
+                    </div>
+                </div>
+
+                <div class="floor-panel" id="floor-5F">
+                    <div class="img-frame zoomable" onclick="openLightbox('../assets/relife/drawings/plan_5F.webp', '5F 평면도 — Gallery / Green roof')">
+                        <img src="../assets/relife/drawings/plan_5F.webp" alt="5F 평면도 Gallery Green roof" loading="lazy">
+                        <div class="img-caption">클릭하여 크게 보기 · 5F Plan</div>
+                    </div>
+                    <div class="info-card">
+                        <h4>5F · Gallery / Green roof</h4>
+                        <p>Deck, Roof garden, Gallery</p>
+                    </div>
+                </div>
+
+                <div class="floor-panel" id="floor-6F">
+                    <div class="img-frame zoomable" onclick="openLightbox('../assets/relife/drawings/plan_6F.webp', '6F 평면도 — Rooftop garden')">
+                        <img src="../assets/relife/drawings/plan_6F.webp" alt="6F 평면도 Rooftop garden" loading="lazy">
+                        <div class="img-caption">클릭하여 크게 보기 · 6F Plan</div>
+                    </div>
+                    <div class="info-card">
+                        <h4>6F · Rooftop garden</h4>
+                        <p>Roof garden, Waterscape, Core hall</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 9. Renders -->
+        <section class="detail-section" id="sec-renders">
+            <span class="sec-num">09 · RENDERS</span>
+            <h2 class="sec-heading">공간 투시도 갤러리</h2>
+            <div class="cards-grid-3">
+                <div class="img-frame zoomable" onclick="openLightbox('../assets/relife/renders/render_01.webp', '옥상정원과 루버')">
+                    <img src="../assets/relife/renders/render_01.webp" alt="RE:LIFE 옥상정원과 루버 렌더링" loading="lazy">
+                    <div class="img-caption">옥상정원과 루버 (클릭하여 확대)</div>
+                </div>
+                <div class="img-frame zoomable" onclick="openLightbox('../assets/relife/renders/render_02.webp', '테라스와 브릿지')">
+                    <img src="../assets/relife/renders/render_02.webp" alt="RE:LIFE 테라스와 브릿지 렌더링" loading="lazy">
+                    <div class="img-caption">테라스와 브릿지 (클릭하여 확대)</div>
+                </div>
+                <div class="img-frame zoomable" onclick="openLightbox('../assets/relife/renders/render_03.webp', '중정 보이드')">
+                    <img src="../assets/relife/renders/render_03.webp" alt="RE:LIFE 중정 보이드 렌더링" loading="lazy">
+                    <div class="img-caption">중정 보이드 (클릭하여 확대)</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 10. Materials -->
+        <section class="detail-section" id="sec-materials">
+            <span class="sec-num">10 · MATERIALS</span>
+            <h2 class="sec-heading">건축물 핵심 재료 4가지</h2>
+            <div class="card-surface">
+                <div class="img-frame zoomable" style="margin-bottom: 1.75rem;" onclick="openLightbox('../assets/relife/diagrams/materials.webp', 'Materials — 건축물 핵심 재료 4가지')">
+                    <img src="../assets/relife/diagrams/materials.webp" alt="RE:LIFE 건축물 핵심 재료 4가지 다이어그램" loading="lazy">
+                    <div class="img-caption">클릭하여 크게 보기 · Core Materials</div>
+                </div>
+                <div class="cards-grid-2">
+                    <div class="info-card">
+                        <h4>알루미늄 복합판넬 (북측 외벽마감재)</h4>
+                        <p>가볍고 내후성이 뛰어나 일사가 적은 북측 입면에서도 변색 없이 깔끔한 면을 유지한다. 절제된 회색 톤이 투명한 코어와 대비를 이루며 매스의 윤곽을 또렷하게 드러낸다.</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>무지노출 콘크리트 마감 (기본 외벽마감재)</h4>
+                        <p>재료 본연의 질감을 그대로 드러내 주변 도시 조직과 자연스럽게 어우러진다. 별도의 마감 없이 오래 유지되는 재료로, '재생'이라는 콘셉트에 맞는 담백하고 지속 가능한 외관을 만든다.</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>화강석 판석 (대지 보도블록)</h4>
+                        <p>거리의 보도와 대지 바닥을 같은 재료로 이어 경계 없이 건물 안으로 걸어 들어오게 한다. 미끄럼에 강하고 내구성이 높아, 많은 사람이 오가는 열린 마당에 적합하다.</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>무광 페인트 + 퍼티 마감 (기둥 마감)</h4>
+                        <p>빛 반사를 줄인 무광 백색 마감으로 기둥의 존재감을 낮춰 내부 공간이 넓고 개방적으로 느껴지게 한다. 차분한 배경이 되어 다양한 세대의 활동과 전시가 돋보이게 한다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 11. 3D Model -->
+        <section class="detail-section" id="sec-3d">
+            <span class="sec-num">11 · 3D MODEL</span>
+            <h2 class="sec-heading">인터랙티브 3D 모델 (BIM / GLB)</h2>
+            <div class="card-surface" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem;">
+                <div>
+                    <!-- 개발 메모: models/building.glb (IFC → GLB 변환, 약 9MB, 단위 m, Y-up, 원점 중심, 반투명 유리 재질 적용) -->
+                    <p class="sec-desc" style="margin-bottom: 0.5rem;">
+                        RE:LIFE 인터랙티브 3D 건축 모델 (BIM 기반 공간 매스 &amp; 보이드 검토)
+                    </p>
+                    <p style="margin: 0; color: var(--text-secondary); font-size: 0.92rem;">
+                        메인 페이지의 3D 뷰어에서 지그재그 보이드와 스킵플로어 매스를 직접 회전·확대하여 검토할 수 있습니다.
+                    </p>
+                </div>
+                <a href="../index.html#viewer-section" class="btn-primary" style="text-decoration: none;">3D 뷰어에서 모델 보기 ↗</a>
+            </div>
+        </section>
+
+        <!-- Bottom Section TOC -->
+        <section class="toc-section" aria-label="섹션 목차">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <span class="sec-num">INDEX · 목차 바로가기</span>
+                    <h3 style="margin: 0; font-size: 1.25rem;">RE:LIFE 프로젝트 섹션 이동</h3>
+                </div>
+                <a href="../index.html" class="back-link">← 메인 포트폴리오로 돌아가기</a>
+            </div>
+            <div class="toc-grid">
+                <a href="#sec-title" class="toc-link">00. 타이틀 & 건축개요</a>
+                <a href="#sec-condition" class="toc-link">01. Condition</a>
+                <a href="#sec-problems" class="toc-link">02. Problems</a>
+                <a href="#sec-approach" class="toc-link">03. Approach</a>
+                <a href="#sec-concept" class="toc-link">04. Concept</a>
+                <a href="#sec-mass" class="toc-link">05. Mass Design</a>
+                <a href="#sec-space" class="toc-link">06. Space Concept</a>
+                <a href="#sec-program" class="toc-link">07. Program Sequence</a>
+                <a href="#sec-drawings" class="toc-link">08. Drawings (1F~6F)</a>
+                <a href="#sec-renders" class="toc-link">09. Renders</a>
+                <a href="#sec-materials" class="toc-link">10. Materials</a>
+                <a href="#sec-3d" class="toc-link">11. 3D Model</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <div>
+                <p class="f-name">건축학과 김기현</p>
+                <p class="f-sub">B.Arch Candidate, Dept of Architecture</p>
+                <p class="f-mail">GitHub: <a href="https://github.com/kkh015" style="color: inherit;">github.com/kkh015</a></p>
+            </div>
+            <div class="f-links">
+                <a href="../index.html">메인 페이지</a>
+                <a href="../index.html#viewer-section">3D 뷰어</a>
+            </div>
+        </div>
+        <div class="f-copy">© 2026 RE:LIFE Architectural Portfolio.</div>
+    </footer>
+
+    <!-- Lightbox Modal for Drawings & Renders -->
+    <div class="lightbox-backdrop" id="lightbox" onclick="closeLightbox(event)">
+        <div class="lightbox-inner" onclick="event.stopPropagation()">
+            <button class="lightbox-close" onclick="closeLightbox()" aria-label="닫기">&times;</button>
+            <img id="lightbox-img" src="" alt="확대 이미지" loading="lazy">
+            <div class="lightbox-caption" id="lightbox-caption"></div>
+        </div>
+    </div>
+
+    <script>
+        function switchFloor(floorId, btn) {
+            document.querySelectorAll('.floor-tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            document.querySelectorAll('.floor-panel').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById('floor-' + floorId);
+            if (target) target.classList.add('active');
+        }
+
+        function openLightbox(src, caption) {
+            const box = document.getElementById('lightbox');
+            const img = document.getElementById('lightbox-img');
+            const cap = document.getElementById('lightbox-caption');
+            img.src = src;
+            img.alt = caption || '확대 이미지';
+            cap.innerText = caption || '';
+            box.classList.add('open');
+        }
+
+        function closeLightbox(e) {
+            if (!e || e.target.id === 'lightbox' || e.target.classList.contains('lightbox-close')) {
+                document.getElementById('lightbox').classList.remove('open');
+            }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeLightbox();
+        });
+    </script>
+</body>
+</html>
+

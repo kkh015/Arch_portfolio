@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<circle cx="100" cy="100" r="96" fill="#4F6B42"/>
+<g fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="74" cy="66" r="22"/><path d="M74 88 L74 124"/><path d="M74 100 L64 92 M74 96 L84 88"/>
+<path d="M104 104 L156 104 M108 104 L108 124 M152 104 L152 124 M104 94 L156 94"/>
+<path d="M44 124 L166 124"/></g>
+<text x="100" y="158" text-anchor="middle" font-family="'Noto Sans KR','Malgun Gothic',sans-serif" font-size="17" font-weight="500" fill="#FFFFFF">머물다</text>
+</svg>

@@ -136,7 +136,14 @@ main {
 
 /* Hero Section */
 .hero {
-    padding: 6rem 0 4rem 0;
+    position: relative;
+    padding: 6rem 2.5rem 4rem 2.5rem;
+    margin-top: 1.5rem;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background:
+        linear-gradient(135deg, rgba(10, 12, 16, 0.88) 0%, rgba(10, 12, 16, 0.72) 100%),
+        url('assets/relife/hero.webp') center/cover no-repeat;
     display: grid;
     grid-template-columns: 1.4fr 0.6fr;
     gap: 3rem;
