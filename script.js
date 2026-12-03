@@ -395,10 +395,13 @@ function handleModelUpload(event) {
     );
 }
 
+let isCustomGlbLoaded = false;
+
 function applyLoadedModel(modelScene, modelName) {
     if (massGroup) {
         scene.remove(massGroup);
     }
+    isCustomGlbLoaded = true;
 
     // Configure materials (especially alphaMode: BLEND / transparent glass) & shadows
     modelScene.traverse(child => {
@@ -435,38 +438,47 @@ function applyLoadedModel(modelScene, modelName) {
     // Auto-fit camera center and distance based on bounding box
     fitCameraToObject(massGroup);
 
-    document.getElementById('anno-title').innerText = `로드 완료: ${modelName}`;
-    document.getElementById('anno-desc').innerText = `실제 3D 모델이 바운딩 박스 기준으로 정렬되어 로드되었습니다. 마우스 드래그로 회전하거나 확대/축소하여 자유롭게 검토하세요.`;
+    document.getElementById('anno-title').innerText = "전체 매스 (Overall Massing)";
+    document.getElementById('anno-desc').innerText = "지하 1층, 지상 6층의 복합문화시설. 청소년 매스와 시니어 매스를 브릿지와 공유공간으로 잇는다.";
 }
 
 // 3D Mass Highlight & Spatial Description
 const partAnnotations = {
-    podium: {
-        title: "기단부 (Public Podium)",
-        desc: "지상 1~2층에 위치하며 전면 보행 가로에 완전히 개방된 시민 커뮤니티 라운지 및 전시 홀입니다. 중량감 있는 석재 마감으로 도시 가로와 안정적인 접지면을 형성합니다."
+    void: {
+        title: "↗ 사선 보이드 (Diagonal Void)",
+        desc: "120° 매스 배치와 지그재그 보이드로 거리의 흐름을 건물 안으로 끌어들인다."
     },
-    tower: {
-        title: "캔틸레버 매스 (Cantilever Tower)",
-        desc: "하부 기단에서 4.5m 돌출된 캔틸레버 구조로 하부에 그늘진 진입 필로티를 형성하며, 상층부는 집중 연구 및 도서 열람실로 분리 배치하여 프라이버시를 확보했습니다."
+    skipfloor: {
+        title: "⇅ 스킵 플로어 (Skip Floor)",
+        desc: "반 층씩 엇갈린 공간에서 아이, 청년, 노인이 서로 보이고 이어진다."
     },
-    atrium: {
-        title: "유리 아트리움 (Light Void)",
-        desc: "타워와 포디움을 관통하는 투명 유리 수직 코어로, 지하 선큰(Sunken) 공간까지 자연광을 굴절 투과시키고 공기의 부력 환기(Stack Effect)를 유도합니다."
+    core: {
+        title: "◇ 투명 코어 (Glass Core)",
+        desc: "누드 엘리베이터와 계단실을 유리 커튼월로 감싸, 이동 중에도 중정과 정자공원의 경관을 담는다."
     },
-    roof: {
-        title: "플로팅 캐노피 (Floating Roof Canopy)",
-        desc: "수평성을 극대화한 경량 지붕으로 상부 일사열을 차단하고 옥상 테라스 정원에 조망형 쉼터를 제공합니다."
+    garden: {
+        title: "❀ 옥상정원 (Roof Garden)",
+        desc: "층마다 이어지는 테라스와 옥상정원이 도심 속 쉼터가 된다."
     }
 };
 
 function highlightPart(partName) {
-    if (!massGroup) return;
-
     document.querySelectorAll('.part-btn').forEach(btn => btn.classList.remove('active'));
     event?.currentTarget?.classList.add('active');
 
+    const info = partAnnotations[partName];
+    if (info) {
+        document.getElementById('anno-title').innerText = info.title;
+        document.getElementById('anno-desc').innerText = info.desc;
+    }
+
+    if (!massGroup || isCustomGlbLoaded) return;
+
+    const legacyMap = { void: 'podium', skipfloor: 'tower', core: 'atrium', garden: 'roof' };
+    const targetName = legacyMap[partName] || partName;
+
     massGroup.children.forEach(mesh => {
-        if (mesh.name === partName) {
+        if (mesh.name === targetName) {
             mesh.material = new THREE.MeshStandardMaterial({
                 color: 0x5eead4,
                 roughness: 0.2,
@@ -484,85 +496,78 @@ function highlightPart(partName) {
             });
         }
     });
-
-    const info = partAnnotations[partName];
-    if (info) {
-        document.getElementById('anno-title').innerText = info.title;
-        document.getElementById('anno-desc').innerText = info.desc;
-    }
 }
 
 function resetMassHighlight() {
-    if (!massGroup) return;
     document.querySelectorAll('.part-btn').forEach(btn => btn.classList.remove('active'));
 
-    const clayMaterial = new THREE.MeshStandardMaterial({
-        color: 0xe2e8f0,
-        roughness: 0.3,
-        metalness: 0.1,
-        wireframe: isWireframe
-    });
+    if (massGroup && !isCustomGlbLoaded) {
+        const clayMaterial = new THREE.MeshStandardMaterial({
+            color: 0xe2e8f0,
+            roughness: 0.3,
+            metalness: 0.1,
+            wireframe: isWireframe
+        });
 
-    const glassMaterial = new THREE.MeshPhysicalMaterial({
-        color: 0x5eead4,
-        transparent: true,
-        opacity: 0.45,
-        roughness: 0.1,
-        transmission: 0.6,
-        wireframe: isWireframe
-    });
+        const glassMaterial = new THREE.MeshPhysicalMaterial({
+            color: 0x5eead4,
+            transparent: true,
+            opacity: 0.45,
+            roughness: 0.1,
+            transmission: 0.6,
+            wireframe: isWireframe
+        });
 
-    massGroup.children.forEach(mesh => {
-        mesh.material = (mesh.name === 'atrium') ? glassMaterial : clayMaterial;
-    });
+        massGroup.children.forEach(mesh => {
+            mesh.material = (mesh.name === 'atrium') ? glassMaterial : clayMaterial;
+        });
+    }
 
     document.getElementById('anno-title').innerText = "전체 매스 (Overall Massing)";
-    document.getElementById('anno-desc').innerText = "포디움과 타워, 유리 보이드의 중첩을 통해 도심 공공성과 내부 프로그램의 프라이버시를 동시에 확보한 입체 배치 계획입니다.";
+    document.getElementById('anno-desc').innerText = "지하 1층, 지상 6층의 복합문화시설. 청소년 매스와 시니어 매스를 브릿지와 공유공간으로 잇는다.";
 }
 
 // --- 4. Audience-Tailored 30-Sec Briefing Logic ---
 const briefingData = {
     concept: {
-        tag: "CONCEPT · 재생 · 재탄생",
-        title: "회복 · 공존 · 환경 — 3개의 레이어로 엮은 세대 교류",
+        tag: "FORM & SPATIAL CONCEPT",
+        title: "조형 & 공간 개념",
         bullets: [
-            "<strong>핵심 가치 (재생 · 재탄생)</strong>: 정자동의 인구 감소와 고령화, 문화 장소 부재 문제를 해결하기 위해 닫힌 거리에 사람의 흐름을 되찾는 '회복', 모든 세대가 마주하는 '공존', 도심 녹지가 치유가 되는 '환경'을 목표로 합니다.",
-            "<strong>#1 Function Layer & #2 Spatial Layer</strong>: 자연스러운 유입을 위한 사선 보이드(초기 형태 → 기초 매스)와 층간의 경계를 허무는 스킵 플로어를 결합했습니다.",
-            "<strong>#3 Light-through Layer</strong>: 대지 안과 바깥의 경계를 허무는 투명한 유리 입면과 코어로 도시와 내부 공간이 시각적으로 이어집니다."
+            "핵심 가치는 '재생'과 '재탄생'. 이를 회복 · 공존 · 환경으로 풀어냈다.",
+            "사선 보이드(Function Layer), 스킵 플로어(Spatial Layer), 유리(Light-through Layer)의 세 레이어로 형태를 만들었다."
         ]
     },
-    approach: {
-        tag: "APPROACH · 들어오다 · 마주치다 · 머물다",
-        title: "닫힌 거리와 나뉜 세대를 여는 3단계 공간 전략",
+    urban: {
+        tag: "URBAN & CIRCULATION",
+        title: "도시 & 보행 동선",
         bullets: [
-            "<strong>들어오다 (형태의 변화)</strong>: 건물이 등을 돌리고 있어 사람들이 지나치던 닫힌 거리를 사선 보이드로 열어, 지나가던 사람을 자연스럽게 내부로 끌어들입니다.",
-            "<strong>마주치다 (스킵 플로어)</strong>: 반 층씩 엇갈린 스킵 플로어 공간에서 아이, 청년, 노인이 서로 시선으로 마주치고 브릿지로 이어집니다.",
-            "<strong>머물다 (도심 속 녹지)</strong>: 차도 중심의 휴식공간 부족을 해소하기 위해 층마다 이어지는 테라스와 옥상정원을 조성하여 도심 속 쉼터로 만듭니다."
+            "정자동 인구는 최근 4년간 약 8,700명(10.7%) 줄었고, 거리는 활력을 잃었다.",
+            "<strong>문제:</strong> 닫힌 거리 · 나뉜 세대 · 휴식공간의 부재",
+            "<strong>해결:</strong> 들어오다(사선 보이드) → 마주치다(스킵 플로어) → 머물다(도심 속 녹지)"
         ]
     },
-    materials: {
-        tag: "MATERIALS · 건축물 핵심 재료 4가지",
-        title: "도시 맥락과 '재생' 콘셉트에 부합하는 담백한 물성 계획",
+    structure: {
+        tag: "STRUCTURE & MATERIALS",
+        title: "구조 & 지속가능 재료",
         bullets: [
-            "<strong>알루미늄 복합판넬 (북측 외벽) & 무지노출 콘크리트 (기본 외벽)</strong>: 절제된 회색 톤의 알루미늄 판넬로 투명한 코어와 대비를 주고, 별도 마감 없이 유지되는 노출 콘크리트로 주변 도시 조직과 자연스럽게 어우러집니다.",
-            "<strong>화강석 판석 (대지 보도블록)</strong>: 거리의 보도와 대지 바닥을 같은 재료로 이어 경계 없이 건물 안으로 걸어 들어오게 하며, 미끄럼 저항과 내구성을 확보했습니다.",
-            "<strong>무광 페인트 + 퍼티 마감 (기둥)</strong>: 빛 반사를 줄인 무광 백색 마감으로 기둥의 존재감을 낮춰 내부 공간이 넓고 개방적으로 느껴지게 합니다."
+            "철근콘크리트 구조. 무지노출 콘크리트(기본 외벽), 알루미늄 복합판넬(북측 외벽),",
+            "화강석 판석(대지 바닥), 무광 페인트 + 퍼티(기둥)로 담백하고 오래 유지되는 외관을 만든다."
         ]
     },
-    space: {
-        tag: "SPACE CONCEPT · 6가지 핵심 공간",
-        title: "투명 파노라마 코어에서 옥상정원까지 이어지는 입체 시퀀스",
+    process: {
+        tag: "TECH & DESIGN PROCESS",
+        title: "테크 & 설계 프로세스",
         bullets: [
-            "<strong>도시 회복 웰컴 플랫폼 & 투명 파노라마 메인 코어</strong>: 1층 카페·라운지가 거리의 사람들을 끌어들이고, 유리 커튼월로 노출된 누드 엘리베이터·계단실이 중정과 정자공원의 경관을 담아냅니다.",
-            "<strong>청소년 창작 큐브 & 시니어 라운지</strong>: 북카페·창작스튜디오·공방·연구시설(청소년)과 시니어 라운지·공유주방·세미나실(중장년)이 각각 독립성과 연결성을 동시에 갖춥니다.",
-            "<strong>세대 교류 링커 허브 & 옥상 정원</strong>: 두 매스를 수평 브릿지와 중정 보이드로 잇는 공유공간·전시장, 그리고 전 층을 녹지로 연결하는 테라스·옥상정원이 머묾의 장소가 됩니다."
+            "Revit으로 BIM 모델링과 면적 산출 → Twinmotion으로 렌더링 → Illustrator · Photoshop으로 패널 디자인.",
+            "이 페이지의 3D 모델은 Revit IFC를 GLB로 변환해 사용했다."
         ]
     }
 };
 
-function switchBriefing(type) {
+function switchBriefing(type, btnEl) {
     document.querySelectorAll('.r-tab').forEach(btn => btn.classList.remove('active'));
-    event?.currentTarget?.classList.add('active');
+    const targetBtn = btnEl || event?.currentTarget;
+    if (targetBtn) targetBtn.classList.add('active');
 
     const data = briefingData[type];
     if (!data) return;
@@ -879,6 +884,6 @@ function updateModeBadge() {
 // Init everything once DOM is ready
 window.addEventListener('DOMContentLoaded', () => {
     initThreeViewer();
-    switchBriefing('concept');
+    switchBriefing('concept', document.querySelector('.r-tab'));
     updateModeBadge();
 });

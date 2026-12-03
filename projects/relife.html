@@ -415,6 +415,18 @@
         }
 
         @media (max-width: 480px) {
+            html, body {
+                overflow-x: hidden;
+            }
+            .header {
+                flex-wrap: wrap;
+                gap: 0.75rem;
+            }
+            .nav {
+                flex-wrap: wrap;
+                gap: 0.75rem;
+                font-size: 0.85rem;
+            }
             .detail-main {
                 padding: 1.25rem 1rem 3.5rem 1rem;
             }
@@ -446,7 +458,7 @@
             <span class="badge">ARCHI PORTFOLIO</span>
         </div>
         <nav class="nav">
-            <a href="../index.html">← 메인으로</a>
+            <a href="../index.html#projects">← Projects</a>
             <a href="#sec-condition">Condition</a>
             <a href="#sec-approach">Approach</a>
             <a href="#sec-drawings">Drawings</a>
@@ -456,7 +468,7 @@
 
     <main class="detail-main">
         <div class="back-bar">
-            <a href="../index.html" class="back-link">← 메인 포트폴리오로 돌아가기</a>
+            <a href="../index.html#projects" class="back-link">← Projects</a>
             <span style="color: var(--text-secondary); font-size: 0.9rem;">복합문화시설 / 2026년 2학기 설계스튜디오</span>
         </div>
 
@@ -928,14 +940,17 @@
                 <a href="../index.html#viewer-section">3D 뷰어</a>
             </div>
         </div>
-        <div class="f-copy">© 2026 RE:LIFE Architectural Portfolio.</div>
+        <div class="f-copy">
+            © 2026 김기현. All rights reserved.
+            <div style="font-size: 0.8em; color: var(--text-muted); margin-top: 0.35rem;">Built with Vibe Coding (Antigravity IDE)</div>
+        </div>
     </footer>
 
     <!-- Lightbox Modal for Drawings & Renders -->
     <div class="lightbox-backdrop" id="lightbox" onclick="closeLightbox(event)">
         <div class="lightbox-inner" onclick="event.stopPropagation()">
             <button class="lightbox-close" onclick="closeLightbox()" aria-label="닫기">&times;</button>
-            <img id="lightbox-img" src="" alt="확대 이미지" loading="lazy">
+            <img id="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="확대 이미지" loading="lazy">
             <div class="lightbox-caption" id="lightbox-caption"></div>
         </div>
     </div>

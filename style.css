@@ -438,7 +438,7 @@ main {
     margin-top: 2rem;
     display: grid;
     grid-template-columns: 2fr 1fr;
-    height: 480px;
+    min-height: 540px;
 }
 
 #three-canvas-wrap {

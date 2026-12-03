@@ -40,22 +40,20 @@
             <div class="hero-content">
                 <p class="hero-tag">ARCHITECTURE STUDENT · B.Arch Candidate</p>
                 <h1 class="hero-title">
-                    <span style="display: block; font-size: 0.9em; color: var(--accent); margin-bottom: 0.4rem; letter-spacing: -0.5px;">건축학과 김기현</span>
-                    RE:LIFE<br>
-                    <span style="font-size: 0.56em; font-weight: 600;">지나치던 거리에서, 함께 머무는 쉼터로</span>
+                    건축학과 김기현<br>
+                    <span style="font-size: 0.62em; font-weight: 600;">Opening Streets, Connecting Generations</span>
                 </h1>
                 <p class="hero-desc">
-                    분당 정자동의 거리는 높은 건물들 사이에서 활기를 잃고 사람들은 지나쳐 갑니다.
-                    <strong>RE:LIFE</strong>는 지그재그 보이드로 거리의 흐름을 건물 안으로 끌어들여, 세대가 마주치고 머무는 교류의 거점을 제안합니다.
+                    닫힌 거리를 열고, 세대를 잇는 공간을 고민합니다. 사람이 지나치는 곳을 머무는 곳으로 바꾸는 건축을 설계합니다.
                 </p>
                 <div class="hero-actions">
                     <a href="#projects" class="btn-primary">작품 둘러보기</a>
                     <a href="#design-rationale" class="btn-secondary">
-                        <span class="sparkle">✦</span> 관점별 30초 핵심 브리핑
+                        <span class="sparkle">✦</span> 설계 의도 보기
                     </a>
                 </div>
             </div>
-            <!-- TODO: 아래 통계 수치는 실제 작품 수 및 수상/스펙 이력에 맞게 확인 후 수정하세요 -->
+            <!-- TODO: 아래 통계 수치는 실제 작품 수 및 이력에 맞게 확인 후 수정하세요 -->
             <div class="hero-stats">
                 <div class="stat-card">
                     <!-- TODO: 실제 설계 스튜디오 작품 수 확인 필요 -->
@@ -63,13 +61,12 @@
                     <span class="stat-label">Studio Projects</span>
                 </div>
                 <div class="stat-card">
-                    <!-- TODO: 수상 이력이 추가되면 수상 횟수로 변경 가능 -->
                     <span class="stat-num">BIM</span>
-                    <span class="stat-label">Revit / Twinmotion</span>
+                    <span class="stat-label">BIM · Revit</span>
                 </div>
                 <div class="stat-card">
                     <span class="stat-num">3D</span>
-                    <span class="stat-label">Interactive Massing</span>
+                    <span class="stat-label">Twinmotion Rendering</span>
                 </div>
             </div>
         </section>
@@ -84,8 +81,6 @@
                 <div class="filter-group">
                     <button class="filter-btn active" data-filter="all">All</button>
                     <button class="filter-btn" data-filter="cultural">Cultural</button>
-                    <button class="filter-btn" data-filter="residential">Residential</button>
-                    <button class="filter-btn" data-filter="urban">Urban & Public</button>
                 </div>
             </div>
 
@@ -94,18 +89,18 @@
                 <!-- Project 1: RE:LIFE -->
                 <article class="project-card" data-category="cultural" onclick="location.href='projects/relife.html'">
                     <div class="project-thumb">
-                        <img src="assets/relife/hero_thumb.webp" alt="RE:LIFE - 지나치던 거리에서, 함께 머무는 쉼터로" loading="lazy">
+                        <img src="assets/relife/hero_thumb.webp" alt="RE:LIFE 조감도" loading="lazy">
                         <div class="project-overlay">
-                            <span>상세 프로젝트 & 패널 보기 ↗</span>
+                            <span>상세 다이어그램 &amp; 해설 보기 ↗</span>
                         </div>
                     </div>
                     <div class="project-info">
                         <div class="project-meta">
                             <span class="project-cat">Cultural</span>
-                            <span class="project-year">2026 Fall</span>
+                            <span class="project-year">2026 Fall · 2학년 2학기</span>
                         </div>
                         <h3 class="project-name">RE:LIFE : 지나치던 거리에서, 함께 머무는 쉼터로</h3>
-                        <p class="project-summary">분당 정자동의 닫힌 거리를 지그재그 보이드로 열어 세대가 마주치고 머무는 복합문화시설 (지하 1층 · 지상 6층)</p>
+                        <p class="project-summary">분당 정자동의 닫힌 거리를 지그재그 보이드로 열어, 세대가 마주치고 머무는 복합문화시설</p>
                     </div>
                 </article>
             </div>
@@ -128,8 +123,8 @@
                             <button class="v-btn active" id="btn-mode-wire">Wireframe / Clay 모드</button>
                             <button class="v-btn" id="btn-mode-rotate">Auto Rotate ON</button>
                             <button class="v-btn" id="btn-mode-reset">Reset View</button>
-                            <!-- GLTF/GLB Upload -->
-                            <label class="v-btn upload-btn" style="cursor: pointer; display: flex; align-items: center; justify-content: space-between;">
+                            <!-- GLTF/GLB Upload (숨김 처리) -->
+                            <label class="v-btn upload-btn" style="display: none; cursor: pointer; align-items: center; justify-content: space-between;">
                                 <span>📁 내 3D 모델 업로드 (.glb/.gltf)</span>
                                 <input type="file" id="gltf-file-input" accept=".glb,.gltf" style="display: none;" onchange="handleModelUpload(event)">
                             </label>
@@ -145,17 +140,17 @@
 
                         <p class="control-title" style="margin-top: 1.5rem;">EXPLORE KEY ELEMENTS</p>
                         <div class="control-panel">
-                            <button class="v-btn part-btn" onclick="highlightPart('podium')">🏛️ 기단부 (Public Podium)</button>
-                            <button class="v-btn part-btn" onclick="highlightPart('tower')">🏢 캔틸레버 매스 (Cantilever)</button>
-                            <button class="v-btn part-btn" onclick="highlightPart('atrium')">✨ 유리 아트리움 (Light Void)</button>
-                            <button class="v-btn part-btn" onclick="highlightPart('roof')">☁️ 플로팅 캐노피 (Floating Roof)</button>
+                            <button class="v-btn part-btn" onclick="highlightPart('void')">↗ 사선 보이드 (Diagonal Void)</button>
+                            <button class="v-btn part-btn" onclick="highlightPart('skipfloor')">⇅ 스킵 플로어 (Skip Floor)</button>
+                            <button class="v-btn part-btn" onclick="highlightPart('core')">◇ 투명 코어 (Glass Core)</button>
+                            <button class="v-btn part-btn" onclick="highlightPart('garden')">❀ 옥상정원 (Roof Garden)</button>
                         </div>
                     </div>
 
                     <div class="mass-annotation-box" id="mass-annotation">
                         <span class="anno-tag">DESIGN ELEMENT</span>
-                        <h4 id="anno-title">RE:LIFE — 전체 매스 (Overall Massing)</h4>
-                        <p id="anno-desc">경기도 성남시 분당구 정자동 219-3, 219-4 (근린상업지역) | 지하 1층, 지상 6층 (최고높이 24.3m) | 건폐율 51.5% / 용적률 231.6%</p>
+                        <h4 id="anno-title">전체 매스 (Overall Massing)</h4>
+                        <p id="anno-desc">지하 1층, 지상 6층의 복합문화시설. 청소년 매스와 시니어 매스를 브릿지와 공유공간으로 잇는다.</p>
                     </div>
 
                     <div class="viewer-specs">
@@ -169,7 +164,19 @@
                         </div>
                         <div class="spec-item">
                             <span>STRUCTURE</span>
-                            <strong>철근콘크리트 구조</strong>
+                            <strong>RC (철근콘크리트 구조)</strong>
+                        </div>
+                        <div class="spec-item">
+                            <span>B.C.R (건폐율)</span>
+                            <strong>51.5%</strong>
+                        </div>
+                        <div class="spec-item">
+                            <span>F.A.R (용적률)</span>
+                            <strong>231.6%</strong>
+                        </div>
+                        <div class="spec-item">
+                            <span>MAX HEIGHT</span>
+                            <strong>24.3m</strong>
                         </div>
                     </div>
                 </div>
@@ -181,15 +188,15 @@
             <div class="rationale-card">
                 <div class="rationale-header">
                     <div>
-                        <span class="badge-blue">Audience-Tailored Briefing</span>
+                        <span class="badge-blue">Design Rationale</span>
                         <h3 class="rationale-title">설계 의도 및 관점별 30초 브리핑</h3>
                         <p class="rationale-sub">심사위원과 평가자의 관심 영역(조형·동선·구조·도시 맥락)을 선택하여 핵심 설계 전략을 즉시 검토하세요.</p>
                     </div>
                     <div class="rationale-tabs">
-                        <button class="r-tab active" onclick="switchBriefing('concept')">📐 Concept</button>
-                        <button class="r-tab" onclick="switchBriefing('approach')">🏙️ Approach</button>
-                        <button class="r-tab" onclick="switchBriefing('materials')">🏗️ Materials</button>
-                        <button class="r-tab" onclick="switchBriefing('space')">✨ Space Concept</button>
+                        <button type="button" class="r-tab active" onclick="switchBriefing('concept', this)">📐 조형 &amp; 공간 개념</button>
+                        <button type="button" class="r-tab" onclick="switchBriefing('urban', this)">🏙️ 도시 &amp; 보행 동선</button>
+                        <button type="button" class="r-tab" onclick="switchBriefing('structure', this)">🏗️ 구조 &amp; 지속가능 재료</button>
+                        <button type="button" class="r-tab" onclick="switchBriefing('process', this)">⚡ 테크 &amp; 설계 프로세스</button>
                     </div>
                 </div>
 
@@ -199,22 +206,22 @@
 
                 <!-- Computational Design & Tech Stack Proof -->
                 <div class="computational-workflow">
-                    <h4 class="workflow-title">⚙️ 학생의 디지털 툴체인 및 컴퓨테이셔널 분석 역량</h4>
+                    <h4 class="workflow-title">⚙️ Digital Toolchain</h4>
                     <div class="workflow-grid">
                         <div class="wf-item">
                             <span class="wf-step">01. BIM Modeling</span>
                             <strong>Revit</strong>
-                            <p>지그재그 보이드 및 스킵플로어 공간 구성을 위한 3D BIM 모델링 및 도면화</p>
+                            <p>모델링, 도면, 면적 산출</p>
                         </div>
                         <div class="wf-item">
-                            <span class="wf-step">02. Rendering</span>
+                            <span class="wf-step">02. Visualization</span>
                             <strong>Twinmotion</strong>
-                            <p>자연광 유입과 세대 교류 공간의 분위기를 구현한 실시간 건축 렌더링</p>
+                            <p>실사 렌더링, 단면 투시도</p>
                         </div>
                         <div class="wf-item">
-                            <span class="wf-step">03. Panel Design</span>
+                            <span class="wf-step">03. Presentation</span>
                             <strong>Illustrator + Photoshop</strong>
-                            <p>프로젝트 개념 다이어그램 작성 및 최종 발표 패널 그래픽 디자인</p>
+                            <p>패널 레이아웃, 다이어그램, 이미지 보정</p>
                         </div>
                     </div>
                 </div>
@@ -241,13 +248,13 @@
                 <p class="f-mail">GitHub: <a href="https://github.com/kkh015" style="color: inherit;">github.com/kkh015</a></p>
             </div>
             <div class="f-links">
-                <!-- TODO: 실제 SNS/프로필 링크 준비 시 주석 해제 후 href 수정 -->
-                <!-- <a href="#">Instagram</a> -->
                 <a href="https://github.com/kkh015/Arch_portfolio" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
-                <!-- <a href="#">LinkedIn</a> -->
             </div>
         </div>
-        <div class="f-copy">© 2026 Architectural Portfolio. Built with Vibe Coding (Antigravity IDE).</div>
+        <div class="f-copy">
+            © 2026 김기현. All rights reserved.
+            <div style="font-size: 0.8em; color: var(--text-muted); margin-top: 0.35rem;">Built with Vibe Coding (Antigravity IDE)</div>
+        </div>
     </footer>
 
     <script src="script.js"></script>
