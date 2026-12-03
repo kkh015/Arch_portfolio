@@ -109,6 +109,108 @@ document.querySelectorAll('.filter-btn').forEach(btn => {
 let scene, camera, renderer, controls, massGroup;
 let isWireframe = false;
 let isRotating = false;
+let defaultCamPos = new THREE.Vector3(25, 20, 30);
+let defaultCamTarget = new THREE.Vector3(0, 5, 0);
+
+function createViewerLoadingOverlay(container) {
+    let overlay = document.getElementById('viewer-loading-overlay');
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'viewer-loading-overlay';
+        overlay.className = 'viewer-loading-overlay hidden';
+        overlay.innerHTML = `
+            <div class="viewer-loading-text" id="viewer-loading-text">3D 모델 불러오는 중... 0%</div>
+            <div class="viewer-loading-bar-wrap">
+                <div class="viewer-loading-bar" id="viewer-loading-bar"></div>
+            </div>
+        `;
+        container.appendChild(overlay);
+    }
+    return overlay;
+}
+
+function updateViewerLoading(percent, loadedBytes) {
+    const overlay = document.getElementById('viewer-loading-overlay');
+    const textEl = document.getElementById('viewer-loading-text');
+    const barEl = document.getElementById('viewer-loading-bar');
+    if (!overlay) return;
+
+    overlay.classList.remove('hidden');
+    if (percent !== null && !isNaN(percent)) {
+        const clamped = Math.min(100, Math.max(0, Math.round(percent)));
+        if (textEl) textEl.innerText = `3D 모델 불러오는 중... ${clamped}%`;
+        if (barEl) barEl.style.width = `${clamped}%`;
+    } else if (loadedBytes) {
+        const mb = (loadedBytes / (1024 * 1024)).toFixed(1);
+        if (textEl) textEl.innerText = `3D 모델 불러오는 중... (${mb} MB)`;
+        if (barEl) barEl.style.width = '60%';
+    }
+}
+
+function hideViewerLoading() {
+    const overlay = document.getElementById('viewer-loading-overlay');
+    if (overlay) {
+        overlay.classList.add('hidden');
+    }
+}
+
+function createEnvironmentTexture(renderer) {
+    // Procedural gradient environment map so transparent/glass PBR materials reflect light instead of rendering black
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    pmremGenerator.compileEquirectangularShader();
+
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0x1e293b);
+
+    const skyGeo = new THREE.SphereGeometry(50, 32, 16);
+    const skyMat = new THREE.MeshBasicMaterial({
+        color: 0xe2e8f0,
+        side: THREE.BackSide
+    });
+    const skyMesh = new THREE.Mesh(skyGeo, skyMat);
+    envScene.add(skyMesh);
+
+    const light1 = new THREE.Mesh(
+        new THREE.PlaneGeometry(30, 30),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+    );
+    light1.position.set(15, 25, 15);
+    light1.lookAt(0, 0, 0);
+    envScene.add(light1);
+
+    const envRT = pmremGenerator.fromScene(envScene, 0.04);
+    pmremGenerator.dispose();
+    return envRT.texture;
+}
+
+function fitCameraToObject(object) {
+    if (!object || !camera || !controls) return;
+
+    const box = new THREE.Box3().setFromObject(object);
+    if (box.isEmpty()) return;
+
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const maxDim = Math.max(size.x, size.y, size.z);
+    const fov = camera.fov * (Math.PI / 180);
+
+    let cameraDist = Math.abs(maxDim / (2 * Math.tan(fov / 2))) * 1.55;
+    cameraDist = Math.max(cameraDist, 5);
+
+    const direction = new THREE.Vector3(1, 0.65, 1).normalize();
+    defaultCamPos.copy(center).addScaledVector(direction, cameraDist);
+    defaultCamTarget.copy(center);
+
+    camera.position.copy(defaultCamPos);
+    camera.near = Math.max(0.05, cameraDist / 100);
+    camera.far = Math.max(1000, cameraDist * 20);
+    camera.updateProjectionMatrix();
+
+    controls.target.copy(defaultCamTarget);
+    controls.minDistance = Math.max(1, maxDim * 0.2);
+    controls.maxDistance = Math.max(100, maxDim * 6);
+    controls.update();
+}
 
 function initThreeViewer() {
     const container = document.getElementById('three-canvas-wrap');
@@ -122,11 +224,21 @@ function initThreeViewer() {
     camera.position.set(25, 20, 30);
 
     // Renderer
-    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
     container.appendChild(renderer.domElement);
+
+    // Loading progress overlay
+    createViewerLoadingOverlay(container);
+
+    // Environment reflection for glass & PBR materials
+    scene.environment = createEnvironmentTexture(renderer);
 
     // OrbitControls
     controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -134,17 +246,21 @@ function initThreeViewer() {
     controls.dampingFactor = 0.05;
     controls.maxPolarAngle = Math.PI / 2 - 0.02; // Don't go below ground
 
-    // Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+    // Lighting (Multi-directional + Hemisphere for bright, non-black glass)
+    const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.9);
+    hemiLight.position.set(0, 50, 0);
+    scene.add(hemiLight);
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
     scene.add(ambientLight);
 
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
-    dirLight.position.set(20, 40, 20);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
+    dirLight.position.set(25, 45, 25);
     dirLight.castShadow = true;
     scene.add(dirLight);
 
-    const dirLight2 = new THREE.DirectionalLight(0x38bdf8, 0.3);
-    dirLight2.position.set(-20, 10, -20);
+    const dirLight2 = new THREE.DirectionalLight(0xbae6fd, 0.5);
+    dirLight2.position.set(-25, 20, -25);
     scene.add(dirLight2);
 
     // Architectural Ground Grid
@@ -221,9 +337,14 @@ function initThreeViewer() {
     document.getElementById('btn-mode-wire').addEventListener('click', function() {
         isWireframe = !isWireframe;
         this.classList.toggle('active', isWireframe);
-        massGroup.children.forEach(mesh => {
-            mesh.material.wireframe = isWireframe;
-        });
+        if (massGroup) {
+            massGroup.traverse(child => {
+                if (child.isMesh && child.material) {
+                    const mats = Array.isArray(child.material) ? child.material : [child.material];
+                    mats.forEach(m => { m.wireframe = isWireframe; });
+                }
+            });
+        }
     });
 
     document.getElementById('btn-mode-rotate').addEventListener('click', function() {
@@ -233,8 +354,9 @@ function initThreeViewer() {
     });
 
     document.getElementById('btn-mode-reset').addEventListener('click', function() {
-        camera.position.set(25, 20, 30);
-        controls.target.set(0, 5, 0);
+        camera.position.copy(defaultCamPos);
+        controls.target.copy(defaultCamTarget);
+        controls.update();
         if (massGroup) massGroup.rotation.y = 0;
         resetMassHighlight();
     });
@@ -247,16 +369,25 @@ function initThreeViewer() {
 const gltfLoader = new THREE.GLTFLoader();
 
 function loadStaticGltfIfExists(modelUrl) {
+    updateViewerLoading(0, 0);
     gltfLoader.load(
         modelUrl,
         function (gltf) {
             console.log('Custom GLTF model loaded successfully:', modelUrl);
-            applyLoadedModel(gltf.scene, '사용자 로컬 3D 모델 (building.glb)');
+            applyLoadedModel(gltf.scene, 'RE:LIFE 3D 모델 (building.glb)');
+            hideViewerLoading();
         },
-        undefined,
+        function (xhr) {
+            if (xhr.lengthComputable && xhr.total > 0) {
+                updateViewerLoading((xhr.loaded / xhr.total) * 100, xhr.loaded);
+            } else {
+                updateViewerLoading(null, xhr.loaded);
+            }
+        },
         function (error) {
             // File doesn't exist yet, smoothly fallback to default conceptual mass
-            console.log('No local models/building.glb found. Using procedural mass.');
+            console.log('No local models/building.glb found. Using procedural mass.', error);
+            hideViewerLoading();
         }
     );
 }
@@ -266,17 +397,26 @@ function handleModelUpload(event) {
     if (!file) return;
 
     const fileUrl = URL.createObjectURL(file);
+    updateViewerLoading(0, 0);
     gltfLoader.load(
         fileUrl,
         function (gltf) {
             applyLoadedModel(gltf.scene, file.name);
             URL.revokeObjectURL(fileUrl);
+            hideViewerLoading();
         },
         function (xhr) {
-            document.getElementById('anno-title').innerText = `3D 모델 로딩 중... (${Math.round((xhr.loaded / xhr.total) * 100)}%)`;
+            if (xhr.lengthComputable && xhr.total > 0) {
+                const pct = (xhr.loaded / xhr.total) * 100;
+                updateViewerLoading(pct, xhr.loaded);
+                document.getElementById('anno-title').innerText = `3D 모델 로딩 중... (${Math.round(pct)}%)`;
+            } else {
+                updateViewerLoading(null, xhr.loaded);
+            }
         },
         function (err) {
             console.error('GLTF Load Error:', err);
+            hideViewerLoading();
             alert('.glb 또는 .gltf 모델을 파싱하는 중 오류가 발생했습니다. 올바른 3D 파일인지 확인해주세요.');
         }
     );
@@ -287,30 +427,43 @@ function applyLoadedModel(modelScene, modelName) {
         scene.remove(massGroup);
     }
 
-    // Auto-center and normalize scale for user model
+    // Configure materials (especially alphaMode: BLEND / transparent glass) & shadows
+    modelScene.traverse(child => {
+        if (child.isMesh && child.material) {
+            const mats = Array.isArray(child.material) ? child.material : [child.material];
+            let hasTransparent = false;
+            mats.forEach(mat => {
+                if (mat.transparent || mat.opacity < 1) {
+                    hasTransparent = true;
+                    mat.transparent = true;
+                    mat.depthWrite = false;
+                    mat.side = THREE.DoubleSide;
+                    if (mat.roughness !== undefined) mat.roughness = Math.min(mat.roughness, 0.25);
+                }
+                mat.wireframe = isWireframe;
+                mat.needsUpdate = true;
+            });
+            child.castShadow = !hasTransparent;
+            child.receiveShadow = true;
+        }
+    });
+
+    // Place model base at y = 0 centered at X/Z origin (preserve meter units)
     const box = new THREE.Box3().setFromObject(modelScene);
-    const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
-
-    const maxDim = Math.max(size.x, size.y, size.z);
-    const scale = maxDim > 0 ? (20 / maxDim) : 1;
-    modelScene.scale.set(scale, scale, scale);
-
-    // Center pivot
-    modelScene.position.x = -center.x * scale;
-    modelScene.position.y = -box.min.y * scale; // Sit on ground grid
-    modelScene.position.z = -center.z * scale;
+    modelScene.position.x = -center.x;
+    modelScene.position.y = -box.min.y;
+    modelScene.position.z = -center.z;
 
     massGroup = new THREE.Group();
     massGroup.add(modelScene);
     scene.add(massGroup);
 
-    // Fit camera view
-    camera.position.set(25, 20, 30);
-    controls.target.set(0, 8, 0);
+    // Auto-fit camera center and distance based on bounding box
+    fitCameraToObject(massGroup);
 
     document.getElementById('anno-title').innerText = `로드 완료: ${modelName}`;
-    document.getElementById('anno-desc').innerText = `학생의 실제 3D 모델이 뷰어에 성공적으로 적용되었습니다. 마우스 드래그로 회전하거나 확대/축소하여 자유롭게 검토하세요.`;
+    document.getElementById('anno-desc').innerText = `실제 3D 모델이 바운딩 박스 기준으로 정렬되어 로드되었습니다. 마우스 드래그로 회전하거나 확대/축소하여 자유롭게 검토하세요.`;
 }
 
 // 3D Mass Highlight & Spatial Description
