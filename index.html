@@ -25,7 +25,6 @@
             <span class="badge">ARCHI PORTFOLIO</span>
         </div>
         <nav class="nav">
-            <a href="curriculum.html" style="color: var(--accent); font-weight: 700;">📖 수업로드맵</a>
             <a href="#about">About</a>
             <a href="#projects">Projects</a>
             <a href="#viewer-section">3D Massing</a>
@@ -87,19 +86,19 @@
             <!-- Project Cards Grid -->
             <div class="projects-grid">
                 <!-- Project 1: RE:LIFE -->
-                <article class="project-card" data-category="cultural" onclick="location.href='projects/relife.html'">
+                <article class="project-card" data-category="cultural">
                     <div class="project-thumb">
                         <img src="assets/relife/hero_thumb.webp" alt="RE:LIFE 조감도" loading="lazy">
-                        <div class="project-overlay">
+                        <a href="projects/relife.html" class="project-overlay" style="text-decoration: none;">
                             <span>상세 다이어그램 &amp; 해설 보기 ↗</span>
-                        </div>
+                        </a>
                     </div>
                     <div class="project-info">
                         <div class="project-meta">
                             <span class="project-cat">Cultural</span>
                             <span class="project-year">2026 Fall · 2학년 2학기</span>
                         </div>
-                        <h3 class="project-name">RE:LIFE : 지나치던 거리에서, 함께 머무는 쉼터로</h3>
+                        <h3 class="project-name"><a href="projects/relife.html" style="color: inherit; text-decoration: none;">RE:LIFE : 지나치던 거리에서, 함께 머무는 쉼터로</a></h3>
                         <p class="project-summary">분당 정자동의 닫힌 거리를 지그재그 보이드로 열어, 세대가 마주치고 머무는 복합문화시설</p>
                     </div>
                 </article>
@@ -228,16 +227,6 @@
             </div>
         </section>
     </main>
-
-    <!-- Project Detail Modal -->
-    <div class="modal-backdrop" id="project-modal" onclick="closeProjectModal(event)">
-        <div class="modal-box">
-            <button class="btn-close" onclick="closeProjectModal()">&times;</button>
-            <div class="modal-content" id="modal-content-body">
-                <!-- Dynamically populated via script.js -->
-            </div>
-        </div>
-    </div>
 
     <!-- Footer -->
     <footer class="footer" id="contact">

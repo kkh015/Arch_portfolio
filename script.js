@@ -17,51 +17,7 @@ const projectsData = [
     }
 ];
 
-// --- 1. Project Modal Logic ---
-function openProjectModal(id) {
-    const project = projectsData.find(p => p.id === id);
-    if (!project) return;
-
-    const modalBody = document.getElementById('modal-content-body');
-    modalBody.innerHTML = `
-        <div style="margin-bottom: 1.5rem;">
-            <span style="color: var(--accent); font-size: 0.85rem; font-weight: 600;">${project.category.toUpperCase()} | ${project.year}</span>
-            <h2 style="font-family: var(--font-heading); font-size: 2rem; margin: 0.4rem 0 1rem 0;">${project.title}</h2>
-        </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; background: rgba(0,0,0,0.3); padding: 1.2rem; border-radius: var(--radius-sm); border: 1px solid var(--border);">
-            <div><strong>대지위치:</strong> <span style="color: var(--text-secondary);">${project.location}</span></div>
-            <div><strong>규모/면적:</strong> <span style="color: var(--text-secondary);">${project.area}</span></div>
-            <div style="grid-column: span 2;"><strong>구조 및 재료:</strong> <span style="color: var(--text-secondary);">${project.structure}</span></div>
-        </div>
-
-        <div style="margin-bottom: 2rem;">
-            <h4 style="margin-bottom: 0.5rem; color: var(--accent);">설계 개념 (Design Statement)</h4>
-            <p style="color: var(--text-secondary); line-height: 1.8;">${project.concept}</p>
-        </div>
-
-        <div style="display: flex; flex-direction: column; gap: 1.2rem;">
-            <h4 style="margin-bottom: 0.2rem; color: var(--accent);">주요 렌더링 및 다이어그램</h4>
-            ${project.images.map(img => `<img src="${img}" style="width: 100%; border-radius: 8px; border: 1px solid var(--border);" loading="lazy">`).join('')}
-        </div>
-        
-        <div style="margin-top: 2rem; text-align: right;">
-            <a href="#design-rationale" class="btn-secondary" onclick="closeProjectModal()" style="display: inline-flex; text-decoration: none;">
-                <span class="sparkle">✦</span> 관점별 핵심 설계 해설 보기 ↗
-            </a>
-        </div>
-    `;
-
-    document.getElementById('project-modal').classList.add('show');
-}
-
-function closeProjectModal(e) {
-    if (!e || e.target.id === 'project-modal' || e.target.classList.contains('btn-close') || e.target.tagName === 'A') {
-        document.getElementById('project-modal').classList.remove('show');
-    }
-}
-
-// --- 2. Filter Button Logic ---
+// --- 1. Filter Button Logic ---
 document.querySelectorAll('.filter-btn').forEach(btn => {
     btn.addEventListener('click', () => {
         document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -84,6 +40,47 @@ let isWireframe = false;
 let isRotating = false;
 let defaultCamPos = new THREE.Vector3(25, 20, 30);
 let defaultCamTarget = new THREE.Vector3(0, 5, 0);
+let modelBounds = {
+    center: new THREE.Vector3(0, 5, 0),
+    size: new THREE.Vector3(18, 13, 14),
+    maxDim: 18
+};
+let camAnimFrameId = null;
+
+function cancelCameraAnimation() {
+    if (camAnimFrameId !== null) {
+        cancelAnimationFrame(camAnimFrameId);
+        camAnimFrameId = null;
+    }
+}
+
+function animateCameraTo(targetPos, targetLookAt, durationMs = 1000) {
+    if (!camera || !controls) return;
+    cancelCameraAnimation();
+
+    const startPos = camera.position.clone();
+    const startTarget = controls.target.clone();
+    const startTime = performance.now();
+
+    function step(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / durationMs);
+        // Cubic ease-in-out
+        const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+        camera.position.lerpVectors(startPos, targetPos, ease);
+        controls.target.lerpVectors(startTarget, targetLookAt, ease);
+        controls.update();
+
+        if (t < 1) {
+            camAnimFrameId = requestAnimationFrame(step);
+        } else {
+            camAnimFrameId = null;
+        }
+    }
+
+    camAnimFrameId = requestAnimationFrame(step);
+}
 
 function createViewerLoadingOverlay(container) {
     let overlay = document.getElementById('viewer-loading-overlay');
@@ -174,6 +171,12 @@ function fitCameraToObject(object) {
     defaultCamPos.copy(center).addScaledVector(direction, cameraDist);
     defaultCamTarget.copy(center);
 
+    modelBounds = {
+        center: center.clone(),
+        size: size.clone(),
+        maxDim: maxDim || 20
+    };
+
     camera.position.copy(defaultCamPos);
     camera.near = Math.max(0.05, cameraDist / 100);
     camera.far = Math.max(1000, cameraDist * 20);
@@ -218,6 +221,7 @@ function initThreeViewer() {
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
     controls.maxPolarAngle = Math.PI / 2 - 0.02; // Don't go below ground
+    controls.addEventListener('start', cancelCameraAnimation);
 
     // Lighting (Multi-directional + Hemisphere for bright, non-black glass)
     const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.9);
@@ -327,10 +331,8 @@ function initThreeViewer() {
     });
 
     document.getElementById('btn-mode-reset').addEventListener('click', function() {
-        camera.position.copy(defaultCamPos);
-        controls.target.copy(defaultCamTarget);
-        controls.update();
         if (massGroup) massGroup.rotation.y = 0;
+        animateCameraTo(defaultCamPos, defaultCamTarget, 1000);
         resetMassHighlight();
     });
 
@@ -462,6 +464,40 @@ const partAnnotations = {
     }
 };
 
+function getElementCameraView(partName) {
+    const { center, size, maxDim } = modelBounds;
+    const d = Math.max(maxDim, 10);
+
+    switch (partName) {
+        case 'void':
+            // 위에서 내려다보는 조감 시점 (지그재그 평면이 보이게)
+            return {
+                pos: new THREE.Vector3(center.x + 0.25 * d, center.y + 1.35 * d, center.z + 0.35 * d),
+                target: center.clone()
+            };
+        case 'skipfloor':
+            // 정면에서 수평으로 바라보는 시점 (층이 엇갈린 게 보이게)
+            return {
+                pos: new THREE.Vector3(center.x, center.y + 0.05 * size.y, center.z + 1.35 * d),
+                target: center.clone()
+            };
+        case 'core':
+            // 코어 쪽으로 가까이 다가간 시점
+            return {
+                pos: new THREE.Vector3(center.x + 0.55 * d, center.y + 0.32 * d, center.z + 0.55 * d),
+                target: new THREE.Vector3(center.x, center.y + 0.1 * size.y, center.z)
+            };
+        case 'garden':
+            // 높은 곳에서 비스듬히 내려다보는 시점
+            return {
+                pos: new THREE.Vector3(center.x - 0.85 * d, center.y + 1.05 * d, center.z + 0.85 * d),
+                target: new THREE.Vector3(center.x, center.y + 0.25 * size.y, center.z)
+            };
+        default:
+            return { pos: defaultCamPos.clone(), target: defaultCamTarget.clone() };
+    }
+}
+
 function highlightPart(partName) {
     document.querySelectorAll('.part-btn').forEach(btn => btn.classList.remove('active'));
     event?.currentTarget?.classList.add('active');
@@ -471,6 +507,9 @@ function highlightPart(partName) {
         document.getElementById('anno-title').innerText = info.title;
         document.getElementById('anno-desc').innerText = info.desc;
     }
+
+    const view = getElementCameraView(partName);
+    animateCameraTo(view.pos, view.target, 1000);
 
     if (!massGroup || isCustomGlbLoaded) return;
 
